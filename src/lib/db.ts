@@ -20,6 +20,11 @@ pool.query('SELECT NOW()', (err, res) => {
   }
 });
 
+// Handle pool errors
+pool.on('error', (err) => {
+  console.error('Unexpected database error:', err);
+});
+
 export const query = (text: string, params?: any[]) => {
   return pool.query(text, params);
 };

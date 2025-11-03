@@ -58,7 +58,8 @@ export const findUserByUsername = async (username: string) => {
     const result = await query(queryText, values);
     return result.rows[0];
   } catch (err) {
-    throw err;
+    console.error('Error finding user by username:', err);
+    throw new Error('Database error while finding user: ' + (err as Error).message);
   }
 };
 

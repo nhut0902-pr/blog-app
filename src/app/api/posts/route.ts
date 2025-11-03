@@ -49,9 +49,16 @@ export async function POST(request: Request) {
     
     // If authorUsername is provided, try to find that user
     if (authorUsername) {
-      const author = await findUserByUsername(authorUsername);
-      if (author) {
-        authorId = author.id;
+      try {
+        const author = await findUserByUsername(authorUsername);
+        if (author) {
+          authorId = author.id;
+        } else {
+          console.warn(`Author with username ${authorUsername} not found, using default admin user`);
+        }
+      } catch (authorError) {
+        console.error('Error finding author:', authorError);
+        console.warn(`Failed to find author ${authorUsername}, using default admin user`);
       }
     }
 
@@ -67,7 +74,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Error creating post:', error);
     return NextResponse.json(
-      { error: 'Failed to create post' },
+      { error: 'Failed to create post: ' + (error as Error).message },
       { status: 500 }
     );
   }

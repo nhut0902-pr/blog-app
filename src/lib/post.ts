@@ -196,7 +196,8 @@ export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'upd
     const result = await query(queryText, values);
     return result.rows[0];
   } catch (err) {
-    throw err;
+    console.error('Error creating post in database:', err);
+    throw new Error('Database error: ' + (err as Error).message);
   }
 };
 
