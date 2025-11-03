@@ -49,7 +49,32 @@ export async function POST(request: Request) {
     // Try to parse the request body
     let requestData;
     try {
-      requestData = await request.json();
+      const contentType = request.headers.get('content-type');
+      console.log('Content-Type header:', contentType);
+      
+      if (!contentType || !contentType.includes('application/json')) {
+        console.log('Invalid Content-Type. Expected application/json, got:', contentType);
+        return NextResponse.json(
+          { 
+            error: 'Invalid Content-Type. Expected application/json, got: ' + contentType,
+            details: 'Make sure to set the Content-Type header to application/json'
+          },
+          { status: 400 }
+        );
+      }
+      
+      const text = await request.text();
+      console.log('Request body text (first 200 chars):', text.substring(0, 200));
+      
+      if (!text) {
+        console.log('Empty request body');
+        return NextResponse.json(
+          { error: 'Empty request body' },
+          { status: 400 }
+        );
+      }
+      
+      requestData = JSON.parse(text);
       console.log('Request data parsed successfully:', { 
         titleLength: requestData.title?.length,
         contentLength: requestData.content?.length,
@@ -59,7 +84,10 @@ export async function POST(request: Request) {
     } catch (parseError) {
       console.error('Failed to parse request body:', parseError);
       return NextResponse.json(
-        { error: 'Invalid request body: ' + (parseError as Error).message },
+        { 
+          error: 'Invalid request body: ' + (parseError as Error).message,
+          details: 'The request body must be valid JSON'
+        },
         { status: 400 }
       );
     }
