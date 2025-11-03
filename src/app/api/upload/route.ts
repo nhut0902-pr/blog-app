@@ -13,9 +13,14 @@ export async function POST(request: NextRequest) {
 
     // Check if BLOB_READ_WRITE_TOKEN is set
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      console.error('BLOB_READ_WRITE_TOKEN is not set. Falling back to mock upload.');
-      // Return a mock URL for development/testing
-      return Response.json({ url: '/uploads/mock-image.jpg' }, { status: 200 });
+      console.error('BLOB_READ_WRITE_TOKEN is not set. Vercel Blob storage is not configured.');
+      return Response.json(
+        { 
+          error: 'File upload service is not configured. Please contact the administrator to set up Vercel Blob storage.',
+          message: 'Vercel Blob storage requires a BLOB_READ_WRITE_TOKEN to be configured in the environment variables.'
+        },
+        { status: 500 }
+      );
     }
 
     // Upload file to Vercel Blob
@@ -27,7 +32,17 @@ export async function POST(request: NextRequest) {
     return Response.json({ url: blob.url }, { status: 200 });
   } catch (error) {
     console.error('Upload error:', error);
-    // Even if upload fails, we can still create the post without an image
+    // Check if it's a specific Vercel Blob access error
+    if ((error as Error).message.includes('Access denied')) {
+      return Response.json(
+        { 
+          error: 'File upload service access denied. Please contact the administrator to configure Vercel Blob storage properly.',
+          message: 'Vercel Blob storage requires a valid BLOB_READ_WRITE_TOKEN to be configured in the environment variables.'
+        },
+        { status: 500 }
+      );
+    }
+    
     return Response.json(
       { error: 'Failed to upload file: ' + (error as Error).message },
       { status: 500 }

@@ -92,9 +92,20 @@ export default function AdminPage() {
         if (uploadResponse.ok) {
           imageUrl = uploadData.url;
         } else {
-          // If upload fails, show a warning but allow post creation to continue
-          console.warn('Image upload failed:', uploadData.error);
-          alert('Image upload failed: ' + uploadData.error + '. The post will be created without an image.');
+          // If upload fails, show a detailed error message
+          console.error('Image upload failed:', uploadData);
+          const errorMessage = uploadData.message || uploadData.error || 'Unknown error';
+          const shouldContinue = confirm(
+            `Image upload failed: ${errorMessage}\n\n` +
+            `Do you want to continue creating the post without an image?\n\n` +
+            `Click "OK" to continue without image, or "Cancel" to abort.`
+          );
+          
+          if (!shouldContinue) {
+            setLoading(false);
+            return;
+          }
+          // If user chooses to continue, we'll create the post without an image
         }
       }
 
@@ -131,7 +142,7 @@ export default function AdminPage() {
             });
           }
         }
-        
+      
         // Add the new post to the list
         setPosts([data, ...posts]);
         setTitle('');
@@ -142,6 +153,9 @@ export default function AdminPage() {
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
         }
+        
+        // Show success message
+        alert('Post created successfully!');
       } else {
         setError(data.error || 'Failed to add post');
       }
