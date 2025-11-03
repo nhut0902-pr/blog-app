@@ -215,15 +215,19 @@ export const getAllPosts = async () => {
   `;
   
   try {
+    console.log('Executing getAllPosts query');
     const result = await query(queryText);
+    console.log('getAllPosts query returned:', result.rows.length, 'rows');
     return result.rows;
   } catch (err) {
-    throw err;
+    console.error('Error in getAllPosts:', err);
+    throw new Error('Database error while fetching posts: ' + (err as Error).message);
   }
 };
 
 // Get post by ID with author info
 export const getPostById = async (id: number) => {
+  console.log('Getting post by ID:', id);
   const queryText = `
     SELECT posts.*, users.username as author_name 
     FROM posts 
@@ -233,10 +237,13 @@ export const getPostById = async (id: number) => {
   const values = [id];
   
   try {
+    console.log('Executing getPostById query with ID:', id);
     const result = await query(queryText, values);
+    console.log('getPostById query returned:', result.rows.length, 'rows');
     return result.rows[0];
   } catch (err) {
-    throw err;
+    console.error('Error in getPostById:', err);
+    throw new Error('Database error while fetching post: ' + (err as Error).message);
   }
 };
 

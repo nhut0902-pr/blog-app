@@ -20,7 +20,7 @@ export async function GET(request: Request) {
           { status: 404 }
         );
       }
-      console.log('Post found:', post);
+      console.log('Post found:', post.id);
       return NextResponse.json(post, { status: 200 });
     } else {
       console.log('Fetching all posts');
@@ -50,7 +50,12 @@ export async function POST(request: Request) {
     let requestData;
     try {
       requestData = await request.json();
-      console.log('Request data parsed successfully:', requestData);
+      console.log('Request data parsed successfully:', { 
+        title: requestData.title, 
+        contentLength: requestData.content?.length,
+        authorUsername: requestData.authorUsername,
+        image_url: !!requestData.image_url 
+      });
     } catch (parseError) {
       console.error('Failed to parse request body:', parseError);
       return NextResponse.json(
@@ -60,7 +65,6 @@ export async function POST(request: Request) {
     }
     
     const { title, content, authorUsername, image_url } = requestData;
-    console.log('Post data received:', { title, content, authorUsername, image_url });
 
     // Validate input
     if (!title || !content) {
@@ -100,7 +104,13 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log('Creating post with data:', { title, content, author_id: authorId, image_url });
+    console.log('Creating post with data:', { 
+      title: title.substring(0, 50) + '...', 
+      contentLength: content.length,
+      author_id: authorId, 
+      hasImage: !!image_url 
+    });
+    
     // Create the post
     const newPost = await createPost({
       title,
@@ -109,7 +119,7 @@ export async function POST(request: Request) {
       image_url
     });
     
-    console.log('Post created successfully:', newPost);
+    console.log('Post created successfully:', newPost.id);
     return NextResponse.json(newPost, { status: 201 });
   } catch (error) {
     console.error('Error creating post:', error);
@@ -146,7 +156,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    console.log('Post deleted successfully:', deletedPost);
+    console.log('Post deleted successfully:', deletedPost.id);
     return NextResponse.json(
       { message: 'Post deleted successfully' },
       { status: 200 }
