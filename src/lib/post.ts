@@ -189,11 +189,15 @@ export const createNotificationsTable = async () => {
 export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'updated_at'>) => {
   const { title, content, author_id, image_url } = postData;
   
+  console.log('Creating post with data:', { title, content, author_id, image_url });
+  
   const queryText = 'INSERT INTO posts(title, content, author_id, image_url) VALUES($1, $2, $3, $4) RETURNING *';
   const values = [title, content, author_id, image_url];
   
   try {
+    console.log('Executing post creation query');
     const result = await query(queryText, values);
+    console.log('Post created successfully:', result.rows[0]);
     return result.rows[0];
   } catch (err) {
     console.error('Error creating post in database:', err);

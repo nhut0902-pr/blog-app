@@ -51,11 +51,13 @@ export const createUser = async (userData: Omit<User, 'id' | 'created_at'>) => {
 
 // Find user by username
 export const findUserByUsername = async (username: string) => {
+  console.log('Finding user by username:', username);
   const queryText = 'SELECT * FROM users WHERE username = $1';
   const values = [username];
   
   try {
     const result = await query(queryText, values);
+    console.log('User lookup result:', result.rows[0]);
     return result.rows[0];
   } catch (err) {
     console.error('Error finding user by username:', err);

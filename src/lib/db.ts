@@ -3,6 +3,9 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+console.log('Initializing database connection...');
+console.log('DATABASE_URL set:', !!process.env.DATABASE_URL);
+
 // Database connection configuration
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
@@ -10,6 +13,8 @@ const pool = new Pool({
     rejectUnauthorized: false
   }
 });
+
+console.log('Database pool created');
 
 // Test the connection
 pool.query('SELECT NOW()', (err, res) => {
@@ -26,6 +31,7 @@ pool.on('error', (err) => {
 });
 
 export const query = (text: string, params?: any[]) => {
+  console.log('Executing query:', text, params || []);
   return pool.query(text, params);
 };
 

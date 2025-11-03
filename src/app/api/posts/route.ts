@@ -5,28 +5,34 @@ import { findUserByUsername } from '@/lib/user';
 // Get all posts or a single post by ID
 export async function GET(request: Request) {
   try {
+    console.log('GET /api/posts called');
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     
     if (id) {
+      console.log('Fetching post by ID:', id);
       // Get a single post by ID
       const post = await getPostById(parseInt(id));
       if (!post) {
+        console.log('Post not found for ID:', id);
         return NextResponse.json(
           { error: 'Post not found' },
           { status: 404 }
         );
       }
+      console.log('Post found:', post);
       return NextResponse.json(post, { status: 200 });
     } else {
+      console.log('Fetching all posts');
       // Get all posts
       const posts = await getAllPosts();
+      console.log('Posts fetched:', posts.length);
       return NextResponse.json(posts, { status: 200 });
     }
   } catch (error) {
     console.error('Error fetching posts:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch posts' },
+      { error: 'Failed to fetch posts: ' + (error as Error).message },
       { status: 500 }
     );
   }
@@ -35,10 +41,13 @@ export async function GET(request: Request) {
 // Create a new post
 export async function POST(request: Request) {
   try {
+    console.log('POST /api/posts called');
     const { title, content, authorUsername, image_url } = await request.json();
+    console.log('Post data received:', { title, content, authorUsername, image_url });
 
     // Validate input
     if (!title || !content) {
+      console.log('Validation failed: Title and content are required');
       return NextResponse.json(
         { error: 'Title and content are required' },
         { status: 400 }
@@ -46,13 +55,16 @@ export async function POST(request: Request) {
     }
 
     let authorId = 1; // Default to admin user ID
+    console.log('Using default author ID:', authorId);
     
     // If authorUsername is provided, try to find that user
     if (authorUsername) {
+      console.log('Looking for author:', authorUsername);
       try {
         const author = await findUserByUsername(authorUsername);
         if (author) {
           authorId = author.id;
+          console.log('Author found with ID:', authorId);
         } else {
           console.warn(`Author with username ${authorUsername} not found, using default admin user`);
         }
@@ -71,6 +83,7 @@ export async function POST(request: Request) {
       );
     }
 
+    console.log('Creating post with data:', { title, content, author_id: authorId, image_url });
     // Create the post
     const newPost = await createPost({
       title,
@@ -78,7 +91,8 @@ export async function POST(request: Request) {
       author_id: authorId,
       image_url
     });
-
+    
+    console.log('Post created successfully:', newPost);
     return NextResponse.json(newPost, { status: 201 });
   } catch (error) {
     console.error('Error creating post:', error);
@@ -92,25 +106,30 @@ export async function POST(request: Request) {
 // Delete a post
 export async function DELETE(request: Request) {
   try {
+    console.log('DELETE /api/posts called');
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
     if (!id) {
+      console.log('Validation failed: Post ID is required');
       return NextResponse.json(
         { error: 'Post ID is required' },
         { status: 400 }
       );
     }
 
+    console.log('Deleting post with ID:', id);
     const deletedPost = await deletePost(parseInt(id));
     
     if (!deletedPost) {
+      console.log('Post not found for deletion:', id);
       return NextResponse.json(
         { error: 'Post not found' },
         { status: 404 }
       );
     }
 
+    console.log('Post deleted successfully:', deletedPost);
     return NextResponse.json(
       { message: 'Post deleted successfully' },
       { status: 200 }
@@ -118,7 +137,7 @@ export async function DELETE(request: Request) {
   } catch (error) {
     console.error('Error deleting post:', error);
     return NextResponse.json(
-      { error: 'Failed to delete post' },
+      { error: 'Failed to delete post: ' + (error as Error).message },
       { status: 500 }
     );
   }
