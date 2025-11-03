@@ -42,7 +42,24 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     console.log('POST /api/posts called');
-    const { title, content, authorUsername, image_url } = await request.json();
+    
+    // Log the request details
+    console.log('Request headers:', Object.fromEntries(request.headers));
+    
+    // Try to parse the request body
+    let requestData;
+    try {
+      requestData = await request.json();
+      console.log('Request data parsed successfully:', requestData);
+    } catch (parseError) {
+      console.error('Failed to parse request body:', parseError);
+      return NextResponse.json(
+        { error: 'Invalid request body: ' + (parseError as Error).message },
+        { status: 400 }
+      );
+    }
+    
+    const { title, content, authorUsername, image_url } = requestData;
     console.log('Post data received:', { title, content, authorUsername, image_url });
 
     // Validate input
