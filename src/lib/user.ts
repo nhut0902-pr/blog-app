@@ -34,18 +34,30 @@ export const createUsersTable = async () => {
 export const createUser = async (userData: Omit<User, 'id' | 'created_at'>) => {
   const { username, email, password } = userData;
   
-  // Hash the password
-  const saltRounds = 10;
-  const hashedPassword = await bcrypt.hash(password, saltRounds);
-  
-  const queryText = 'INSERT INTO users(username, email, password) VALUES($1, $2, $3) RETURNING *';
-  const values = [username, email, hashedPassword];
+  console.log('Creating user with data:', { username, email });
   
   try {
+    // Hash the password
+    console.log('Hashing password...');
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    console.log('Password hashed successfully');
+
+    const queryText = 'INSERT INTO users(username, email, password) VALUES($1, $2, $3) RETURNING *';
+    const values = [username, email, hashedPassword];
+    
+    console.log('Executing user creation query');
     const result = await query(queryText, values);
+    console.log('User created successfully:', result.rows[0].id);
     return result.rows[0];
   } catch (err) {
-    throw err;
+    console.error('Error creating user:', err);
+    const errorMessage = err instanceof Error ? err.message : 'Unknown database error';
+    const errorStack = err instanceof Error ? err.stack : 'No stack trace available';
+    
+    console.error('Full database error stack:', errorStack);
+    
+    throw new Error('Database error while creating user: ' + errorMessage);
   }
 };
 
@@ -67,14 +79,17 @@ export const findUserByUsername = async (username: string) => {
 
 // Find user by email
 export const findUserByEmail = async (email: string) => {
+  console.log('Finding user by email:', email);
   const queryText = 'SELECT * FROM users WHERE email = $1';
   const values = [email];
   
   try {
     const result = await query(queryText, values);
+    console.log('Email lookup result:', result.rows[0]);
     return result.rows[0];
   } catch (err) {
-    throw err;
+    console.error('Error finding user by email:', err);
+    throw new Error('Database error while finding user by email: ' + (err as Error).message);
   }
 };
 
