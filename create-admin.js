@@ -4,7 +4,7 @@ require('dotenv').config();
 
 // Database connection configuration - use environment variable or default
 let connectionString = process.env.DATABASE_URL || 
-  'postgresql://neondb_owner:npg_wuAst6FW8Jq@ep-muddy-poetry-a1ipx2pr-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+  'postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
 
 // Fix malformed connection string (remove extra psql prefix if present)
 if (connectionString.startsWith("psql '")) {
