@@ -92,7 +92,9 @@ export default function AdminPage() {
         if (uploadResponse.ok) {
           imageUrl = uploadData.url;
         } else {
-          throw new Error(uploadData.error || 'Failed to upload image');
+          // If upload fails, show a warning but allow post creation to continue
+          console.warn('Image upload failed:', uploadData.error);
+          alert('Image upload failed: ' + uploadData.error + '. The post will be created without an image.');
         }
       }
 
