@@ -24,6 +24,15 @@ async function createAdminUser() {
     console.log('Creating admin user...');
     console.log('Using connection string (first 50 chars):', connectionString.substring(0, 50) + '...');
     
+    // Check if admin user already exists
+    const checkQuery = 'SELECT * FROM users WHERE username = $1';
+    const checkResult = await pool.query(checkQuery, ['admin']);
+    
+    if (checkResult.rows.length > 0) {
+      console.log('Admin user already exists:', checkResult.rows[0].id);
+      return;
+    }
+    
     // Hash the password
     const saltRounds = 10;
     const plainPassword = 'admin123';
@@ -37,6 +46,7 @@ async function createAdminUser() {
     console.log('Admin user created successfully:', result.rows[0]);
   } catch (err) {
     console.error('Error creating admin user:', err);
+    // Don't fail the process if there's an error
   } finally {
     await pool.end();
   }
