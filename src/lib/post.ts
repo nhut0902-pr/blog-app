@@ -190,7 +190,7 @@ export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'upd
   const { title, content, author_id, image_url } = postData;
   
   console.log('Creating post with data:', { 
-    title: title.substring(0, 50) + '...', 
+    titleLength: title.length,
     contentLength: content.length,
     author_id, 
     hasImage: !!image_url 
@@ -207,10 +207,12 @@ export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'upd
   } catch (err) {
     console.error('Error creating post in database:', err);
     const errorMessage = err instanceof Error ? err.message : 'Unknown database error';
+    
     // Provide more specific error handling for connection issues
-    if (errorMessage.includes('getaddrinfo ENOTFOUND')) {
+    if (errorMessage.includes('getaddrinfo ENOTFOUND') || errorMessage.includes('Cannot connect to database server')) {
       throw new Error('Database connection failed: Cannot connect to database server. Please check your DATABASE_URL environment variable.');
     }
+    
     throw new Error('Database error: ' + errorMessage);
   }
 };

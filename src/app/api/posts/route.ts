@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     try {
       requestData = await request.json();
       console.log('Request data parsed successfully:', { 
-        title: requestData.title, 
+        titleLength: requestData.title?.length,
         contentLength: requestData.content?.length,
         authorUsername: requestData.authorUsername,
         image_url: !!requestData.image_url 
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
     }
 
     console.log('Creating post with data:', { 
-      title: title.substring(0, 50) + '...', 
+      titleLength: title.length,
       contentLength: content.length,
       author_id: authorId, 
       hasImage: !!image_url 
@@ -125,11 +125,13 @@ export async function POST(request: Request) {
     console.error('Error creating post:', error);
     // Provide more detailed error information
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const isDatabaseError = errorMessage.includes('Database connection failed') || errorMessage.includes('getaddrinfo ENOTFOUND');
+    
     return NextResponse.json(
       { 
         error: 'Failed to create post: ' + errorMessage,
-        details: errorMessage.includes('getaddrinfo ENOTFOUND') 
-          ? 'Database connection failed. Please check your DATABASE_URL environment variable.' 
+        details: isDatabaseError 
+          ? 'Database connection failed. Please verify your DATABASE_URL environment variable is correctly set in Vercel.' 
           : undefined
       },
       { status: 500 }
