@@ -22,15 +22,25 @@ A full-featured blog application with admin and user sections, authentication, c
 - PostgreSQL database
 - JSON Web Tokens (JWT) for authentication
 - Bcrypt for password hashing
+- Vercel Blob for file storage
 
 ## Deployment to Vercel
 
-1. Push the code to a GitHub repository
-2. Connect the repository to Vercel
-3. Set the following environment variables in Vercel:
-   - `DATABASE_URL` - Your PostgreSQL connection string
-   - `JWT_SECRET` - Your JWT secret key
-4. Deploy the application
+1. Create a new repository on GitHub
+2. Push the code to your GitHub repository:
+   ```bash
+   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git
+   git branch -M main
+   git push -u origin main
+   ```
+3. Go to [Vercel](https://vercel.com) and sign in
+4. Click "New Project"
+5. Import your GitHub repository
+6. In the configuration step, add the following environment variables:
+   - `DATABASE_URL`: `postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
+   - `JWT_SECRET`: A secure random string for production (different from development)
+7. After deployment, go to your project settings in Vercel and enable Vercel Blob storage
+8. Click "Deploy" and wait for the deployment to complete
 
 ## Environment Variables
 
