@@ -1,8 +1,8 @@
 const { Pool } = require('pg');
 
-// Database connection configuration
+// Database connection configuration with the new connection string
 const pool = new Pool({
-  connectionString: 'postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
+  connectionString: 'postgresql://neondb_owner:npg_wuAst6FW8QJq@ep-muddy-poetry-a1ipx2pr-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
   ssl: {
     rejectUnauthorized: false
   }
@@ -26,6 +26,7 @@ const createPostsTable = `
     title VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
     author_id INTEGER REFERENCES users(id),
+    image_url TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )

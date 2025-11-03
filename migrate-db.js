@@ -1,8 +1,8 @@
 const { Pool } = require('pg');
 
-// Database connection configuration
+// Database connection configuration with the new connection string
 const pool = new Pool({
-  connectionString: 'postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
+  connectionString: 'postgresql://neondb_owner:npg_wuAst6FW8QJq@ep-muddy-poetry-a1ipx2pr-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
   ssl: {
     rejectUnauthorized: false
   }
@@ -26,12 +26,6 @@ const createPostTagsTable = `
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(post_id, tag_id)
   )
-`;
-
-// Add image_url column to posts table
-const addImageUrlToPosts = `
-  ALTER TABLE posts 
-  ADD COLUMN IF NOT EXISTS image_url TEXT
 `;
 
 // Create comments table
@@ -89,10 +83,6 @@ async function migrateDatabase() {
     // Create post_tags table
     await pool.query(createPostTagsTable);
     console.log('Post_tags table created or already exists');
-    
-    // Add image_url column to posts table
-    await pool.query(addImageUrlToPosts);
-    console.log('Image_url column added to posts table');
     
     // Create comments table
     await pool.query(createCommentsTable);

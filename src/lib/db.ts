@@ -7,28 +7,13 @@ dotenv.config();
 console.log('Initializing database connection...');
 console.log('NODE_ENV:', process.env.NODE_ENV);
 console.log('DATABASE_URL from env:', process.env.DATABASE_URL ? 'SET' : 'NOT SET');
-console.log('DATABASE_URL value (first 50 chars):', process.env.DATABASE_URL ? process.env.DATABASE_URL.substring(0, 50) + '...' : 'N/A');
+
+// Use the new database connection string
+const newConnectionString = 'postgresql://neondb_owner:npg_wuAst6FW8QJq@ep-muddy-poetry-a1ipx2pr-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
 
 // Database connection configuration
-const defaultConnectionString = 'postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
-
-// Use the environment variable if set, otherwise use the default
-const connectionString = process.env.DATABASE_URL || defaultConnectionString;
-
-console.log('Using connection string (first 50 chars):', connectionString.substring(0, 50) + '...');
-
-// Check if the connection string looks valid
-if (connectionString === defaultConnectionString) {
-  console.log('Using default connection string');
-} else {
-  // Basic validation - check if it starts with postgresql://
-  if (!connectionString.startsWith('postgresql://')) {
-    console.error('Invalid DATABASE_URL format:', connectionString);
-  }
-}
-
 const pool = new Pool({
-  connectionString: connectionString,
+  connectionString: process.env.DATABASE_URL || newConnectionString,
   ssl: {
     rejectUnauthorized: false
   }
