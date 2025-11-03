@@ -62,6 +62,15 @@ export async function POST(request: Request) {
       }
     }
 
+    // Validate that authorId is a valid number
+    if (!authorId || isNaN(authorId)) {
+      console.error('Invalid author ID:', authorId);
+      return NextResponse.json(
+        { error: 'Invalid author ID' },
+        { status: 400 }
+      );
+    }
+
     // Create the post
     const newPost = await createPost({
       title,
