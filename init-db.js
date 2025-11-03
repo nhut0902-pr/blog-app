@@ -2,8 +2,14 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 // Database connection configuration - use environment variable or default
-const connectionString = process.env.DATABASE_URL || 
+let connectionString = process.env.DATABASE_URL || 
   'postgresql://neondb_owner:npg_wuAst6FW8Jq@ep-muddy-poetry-a1ipx2pr-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+
+// Fix malformed connection string (remove extra psql prefix if present)
+if (connectionString.startsWith("psql '")) {
+  console.log('Fixing malformed DATABASE_URL - removing psql prefix');
+  connectionString = connectionString.substring(6, connectionString.length - 1); // Remove "psql '" and trailing "'"
+}
 
 const pool = new Pool({
   connectionString: connectionString,
