@@ -1,5 +1,12 @@
 import { NextRequest } from 'next/server';
-import { put } from '@vercel/blob';
+import { v2 as cloudinary } from 'cloudinary';
+
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'your-cloud-name',
+  api_key: process.env.CLOUDINARY_API_KEY || 'your-api-key',
+  api_secret: process.env.CLOUDINARY_API_SECRET || 'your-api-secret',
+});
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,38 +18,28 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    // Check if BLOB_READ_WRITE_TOKEN is set
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      console.error('BLOB_READ_WRITE_TOKEN is not set. Vercel Blob storage is not configured.');
-      return Response.json(
-        { 
-          error: 'File upload service is not configured. Please contact the administrator to set up Vercel Blob storage.',
-          message: 'Vercel Blob storage requires a BLOB_READ_WRITE_TOKEN to be configured in the environment variables.'
-        },
-        { status: 500 }
-      );
-    }
+    // Convert File to Buffer
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
 
-    // Upload file to Vercel Blob
-    const blob = await put(file.name, file, {
-      access: 'public',
-    });
+    // Upload to Cloudinary
+    const uploadResult = await new Promise((resolve, reject) => {
+      cloudinary.uploader.upload_stream(
+        { resource_type: 'auto' },
+        (error, result) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        }
+      ).end(buffer);
+    }) as any;
 
     // Return the URL where the file can be accessed
-    return Response.json({ url: blob.url }, { status: 200 });
+    return Response.json({ url: uploadResult.secure_url }, { status: 200 });
   } catch (error) {
     console.error('Upload error:', error);
-    // Check if it's a specific Vercel Blob access error
-    if ((error as Error).message.includes('Access denied')) {
-      return Response.json(
-        { 
-          error: 'File upload service access denied. Please contact the administrator to configure Vercel Blob storage properly.',
-          message: 'Vercel Blob storage requires a valid BLOB_READ_WRITE_TOKEN to be configured in the environment variables.'
-        },
-        { status: 500 }
-      );
-    }
-    
     return Response.json(
       { error: 'Failed to upload file: ' + (error as Error).message },
       { status: 500 }

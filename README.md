@@ -22,7 +22,7 @@ A full-featured blog application with admin and user sections, authentication, c
 - PostgreSQL database
 - JSON Web Tokens (JWT) for authentication
 - Bcrypt for password hashing
-- Vercel Blob for file storage
+- Cloudinary for file storage
 
 ## Deployment to Vercel
 
@@ -37,10 +37,12 @@ A full-featured blog application with admin and user sections, authentication, c
 4. Click "New Project"
 5. Import your GitHub repository
 6. In the configuration step, add the following environment variables:
-   - `DATABASE_URL`: `postgresql://neondb_owner:npg_B80dMqbuKsNf@ep-muddy-firefly-a1ee9oxb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
+   - `DATABASE_URL`: `postgresql://neondb_owner:npg_wuAst6FW8QJq@ep-muddy-poetry-a1ipx2pr-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
    - `JWT_SECRET`: A secure random string for production (different from development)
-7. After deployment, go to your project settings in Vercel and enable Vercel Blob storage
-8. Click "Deploy" and wait for the deployment to complete
+   - `CLOUDINARY_CLOUD_NAME`: Your Cloudinary cloud name
+   - `CLOUDINARY_API_KEY`: Your Cloudinary API key
+   - `CLOUDINARY_API_SECRET`: Your Cloudinary API secret
+7. Click "Deploy" and wait for the deployment to complete
 
 ## Environment Variables
 
@@ -49,6 +51,9 @@ Create a `.env.local` file with the following variables:
 ```
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_jwt_secret_key
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
 ## Development
