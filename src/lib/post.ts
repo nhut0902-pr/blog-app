@@ -190,7 +190,7 @@ export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'upd
   const { title, content, author_id, image_url } = postData;
   
   console.log('Creating post with data:', { 
-    titleLength: title.length,
+    title: title.substring(0, 50) + '...',
     contentLength: content.length,
     author_id, 
     hasImage: !!image_url 
@@ -200,13 +200,16 @@ export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'upd
   const values = [title, content, author_id, image_url];
   
   try {
-    console.log('Executing post creation query');
+    console.log('Executing post creation query with values:', values.map((v, i) => `$${i+1}: ${typeof v === 'string' ? v.substring(0, 50) + '...' : v}`));
     const result = await query(queryText, values);
     console.log('Post created successfully:', result.rows[0].id);
     return result.rows[0];
   } catch (err) {
     console.error('Error creating post in database:', err);
     const errorMessage = err instanceof Error ? err.message : 'Unknown database error';
+    const errorStack = err instanceof Error ? err.stack : 'No stack trace available';
+    
+    console.error('Full database error stack:', errorStack);
     
     // Provide more specific error handling for connection issues
     if (errorMessage.includes('getaddrinfo ENOTFOUND') || errorMessage.includes('Cannot connect to database server')) {

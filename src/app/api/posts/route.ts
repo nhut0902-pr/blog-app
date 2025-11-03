@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       
       requestData = JSON.parse(text);
       console.log('Request data parsed successfully:', { 
-        titleLength: requestData.title?.length,
+        title: requestData.title?.substring(0, 50),
         contentLength: requestData.content?.length,
         authorUsername: requestData.authorUsername,
         image_url: !!requestData.image_url 
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     }
 
     console.log('Creating post with data:', { 
-      titleLength: title.length,
+      title: title.substring(0, 50) + '...',
       contentLength: content.length,
       author_id: authorId, 
       hasImage: !!image_url 
@@ -153,6 +153,10 @@ export async function POST(request: Request) {
     console.error('Error creating post:', error);
     // Provide more detailed error information
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorStack = error instanceof Error ? error.stack : 'No stack trace available';
+    
+    console.error('Full error stack:', errorStack);
+    
     const isDatabaseError = errorMessage.includes('Database connection failed') || errorMessage.includes('getaddrinfo ENOTFOUND');
     
     return NextResponse.json(
@@ -160,7 +164,8 @@ export async function POST(request: Request) {
         error: 'Failed to create post: ' + errorMessage,
         details: isDatabaseError 
           ? 'Database connection failed. Please verify your DATABASE_URL environment variable is correctly set in Vercel.' 
-          : undefined
+          : undefined,
+        stack: process.env.NODE_ENV === 'development' ? errorStack : undefined
       },
       { status: 500 }
     );
@@ -200,8 +205,16 @@ export async function DELETE(request: Request) {
     );
   } catch (error) {
     console.error('Error deleting post:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorStack = error instanceof Error ? error.stack : 'No stack trace available';
+    
+    console.error('Full error stack:', errorStack);
+    
     return NextResponse.json(
-      { error: 'Failed to delete post: ' + (error as Error).message },
+      { 
+        error: 'Failed to delete post: ' + errorMessage,
+        stack: process.env.NODE_ENV === 'development' ? errorStack : undefined
+      },
       { status: 500 }
     );
   }

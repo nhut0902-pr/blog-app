@@ -55,6 +55,11 @@ pool.on('error', (err) => {
 export const query = (text: string, params?: any[]) => {
   // Log query for debugging (but not the full content for security)
   console.log('Executing query:', text.substring(0, 100) + '...', params ? `${params.length} params` : 'no params');
+  if (params) {
+    console.log('Query params (first 50 chars each):', params.map(p => 
+      typeof p === 'string' ? p.substring(0, 50) + (p.length > 50 ? '...' : '') : p
+    ));
+  }
   return pool.query(text, params);
 };
 
