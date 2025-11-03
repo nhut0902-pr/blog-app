@@ -189,7 +189,12 @@ export const createNotificationsTable = async () => {
 export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'updated_at'>) => {
   const { title, content, author_id, image_url } = postData;
   
-  console.log('Creating post with data:', { title, content, author_id, image_url });
+  console.log('Creating post with data:', { 
+    title: title.substring(0, 50) + '...', 
+    contentLength: content.length,
+    author_id, 
+    hasImage: !!image_url 
+  });
   
   const queryText = 'INSERT INTO posts(title, content, author_id, image_url) VALUES($1, $2, $3, $4) RETURNING *';
   const values = [title, content, author_id, image_url];
@@ -197,11 +202,16 @@ export const createPost = async (postData: Omit<Post, 'id' | 'created_at' | 'upd
   try {
     console.log('Executing post creation query');
     const result = await query(queryText, values);
-    console.log('Post created successfully:', result.rows[0]);
+    console.log('Post created successfully:', result.rows[0].id);
     return result.rows[0];
   } catch (err) {
     console.error('Error creating post in database:', err);
-    throw new Error('Database error: ' + (err as Error).message);
+    const errorMessage = err instanceof Error ? err.message : 'Unknown database error';
+    // Provide more specific error handling for connection issues
+    if (errorMessage.includes('getaddrinfo ENOTFOUND')) {
+      throw new Error('Database connection failed: Cannot connect to database server. Please check your DATABASE_URL environment variable.');
+    }
+    throw new Error('Database error: ' + errorMessage);
   }
 };
 

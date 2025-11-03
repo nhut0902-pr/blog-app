@@ -123,8 +123,15 @@ export async function POST(request: Request) {
     return NextResponse.json(newPost, { status: 201 });
   } catch (error) {
     console.error('Error creating post:', error);
+    // Provide more detailed error information
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
-      { error: 'Failed to create post: ' + (error as Error).message },
+      { 
+        error: 'Failed to create post: ' + errorMessage,
+        details: errorMessage.includes('getaddrinfo ENOTFOUND') 
+          ? 'Database connection failed. Please check your DATABASE_URL environment variable.' 
+          : undefined
+      },
       { status: 500 }
     );
   }
