@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "My Blog",
   description: "A simple blog with admin and user sections",
+  other: {
+    "tiktok-developers-site-verification": "s8XGdmU6h4xoxw8wbquvMxMW8CkB78vj",
+  },
 };
 
 export default function RootLayout({
